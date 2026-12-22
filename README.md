@@ -8,3 +8,5 @@ Three picks a week, chosen for your taste. A small, playable version: answer thr
 
 ## Tracking
 The page sends nothing to any server. When it sits inside another page it tells that page what was used, as `{track: "bookbox-step-1-curious"}`, and that page may count it. No names or typed text.
+
+`media/bookbox-loop.mp4` is the short video shown on the portfolio card.
