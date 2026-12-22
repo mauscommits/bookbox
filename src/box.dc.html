@@ -605,8 +605,8 @@ html.mob .bxd{border-width:3px!important}
   <div class="ctl">
     <sc-if value="{{isClosed}}"><button class="btnp" onclick="{{open}}">{{T.open}}</button></sc-if>
     <sc-if value="{{isOpen}}"><button class="btng" onclick="{{shut}}" style="background: #F1EEE8">{{T.close}}</button></sc-if>
+    <sc-if value="{{canCopy}}"><button class="cpi {{copyCls}}" onclick="{{copyBox}}" aria-label="{{copyLabel}}" title="{{copyLabel}}"><svg class="ci" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="6.5" y="6.5" width="8.5" height="8.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"></rect><path d="M11.5 3.9A1.9 1.9 0 0 0 9.6 3H5a2 2 0 0 0-2 2v4.6c0 .8.4 1.5 1 1.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3.4 3.4L14 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg><span class="cpt" role="status">{{copyNote}}</span></button></sc-if>
     <sc-if value="{{peekClosed}}"><button class="peek" onclick="{{openPeek}}">{{T.peek}}</button></sc-if>
-    <sc-if value="{{canCopy}}"><button class="peek cpy" onclick="{{copyBox}}" aria-live="polite">{{copyLabel}}</button></sc-if>
     <sc-if value="{{peekOpen}}"><div class="shelves" role="group" aria-label="{{T.otherShelves}}"><sc-for list="{{shelfBtns}}" as="s"><button class="btng sh {{s.cls}}" onclick="{{s.pick}}" aria-pressed="{{s.on}}">{{s.name}}</button></sc-for><button class="peek" onclick="{{backHome}}" style="padding: 0 12px">{{T.back}}</button></div></sc-if>
   </div>
   <footer class="mfoot">© 2026 The Bookbox</footer>
@@ -2194,6 +2194,36 @@ class Component extends DCLogic {
           },
           { passive: !0 },
         );
+        // which paragraph is at the top of the page (the same on every screen size)
+        let topPar = () => {
+            let y = A.getBoundingClientRect().top + 90, ch = et.children;
+            for (let j = 0; j < ch.length; j++) if (ch[j].getBoundingClientRect().bottom > y) return j;
+            return Math.max(0, ch.length - 1);
+          },
+          keepPar = () => {
+            let p = this.progStore("par"), q = this.progStore("pos"), C = A.scrollHeight - A.clientHeight;
+            ((p[a] = topPar()), (q[a] = C > 0 ? A.scrollTop / C : 0));
+            try {
+              localStorage.setItem(this.sk + "-par", JSON.stringify(p));
+              localStorage.setItem(this.sk + "-pos", JSON.stringify(q));
+            } catch (k) {}
+          };
+        if (this.own && this.own.answers && this.own.answers.length === 3 && this.state.peek == null) {
+          let cp = i("button", "nrtheme cpi"), tm = 0, nt2 = i("span", "cpt", "");
+          ((cp.innerHTML = '<svg class="ci" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="6.5" y="6.5" width="8.5" height="8.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"></rect><path d="M11.5 3.9A1.9 1.9 0 0 0 9.6 3H5a2 2 0 0 0-2 2v4.6c0 .8.4 1.5 1 1.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M4 9.5l3.4 3.4L14 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>'),
+            nt2.setAttribute("role", "status"),
+            cp.appendChild(nt2),
+            cp.setAttribute("aria-label", "Copy link to this page"),
+            (cp.title = "Copy link to this page"),
+            cp.addEventListener("click", () => {
+              keepPar();
+              this.copyLink(a, (t) => {
+                (cp.classList.add("ok"), (nt2.textContent = t), clearTimeout(tm));
+                tm = setTimeout(() => (cp.classList.remove("ok"), (nt2.textContent = "")), 2600);
+              });
+            }),
+            T.insertBefore(cp, w));
+        }
         let it = () => {
             if (c.parentNode) {
               try {
@@ -2201,6 +2231,7 @@ class Component extends DCLogic {
                   C = A.scrollHeight - A.clientHeight;
                 ((k[a] = C > 0 ? A.scrollTop / C : 0),
                   localStorage.setItem(ut, JSON.stringify(k)));
+                keepPar();
               } catch (k) {}
               (this.track(
                 "read_close",
@@ -2303,7 +2334,10 @@ class Component extends DCLogic {
               q[a] > 0.01 &&
                 q[a] < 0.98 &&
                 requestAnimationFrame(() => {
-                  ((A.scrollTop = q[a] * (A.scrollHeight - A.clientHeight)),
+                  let j = this.progStore("par")[a], el = j > 0 && et.children[j];
+                  ((A.scrollTop = el
+                    ? A.scrollTop + el.getBoundingClientRect().top - A.getBoundingClientRect().top - 84
+                    : q[a] * (A.scrollHeight - A.clientHeight)),
                     u());
                 });
             } catch (q) {}
@@ -2407,6 +2441,54 @@ class Component extends DCLogic {
       }
       pushState() {}
       pullState() {}
+      // The box as a link, with how far each story got: #box=curious.an-evening.mystery&read=crystal.42.118
+      // (story, percent, paragraph). Copied inside a story it says "open=" for that story, and opens there.
+      boxLink(here) {
+        let q = new URLSearchParams(location.search),
+          base = location.origin + location.pathname.replace(/[^/]*$/, ""),
+          pos = this.progStore("pos"),
+          par = this.progStore("par"),
+          own = this.own,
+          one = (k) => [k, Math.round((pos[k] || 0) * 100), par[k] || 0].join(".");
+        try {
+          let u = new URL(q.get("page"));
+          u.protocol === "https:" && (base = u.origin + u.pathname);
+        } catch (e) {}
+        let read = own.picks.concat(own.wild).filter((k) => k !== here && pos[k] > 0.01);
+        return (window.__BOXBASE || base) + "#box=" + window.__BB.encode(own.answers) + (here ? "&open=" + one(here) : "") + (read.length ? "&read=" + read.map(one).join("_") : "");
+      }
+      copyLink(here, say) {
+        let link = this.boxLink(here),
+          done = () => say(here ? "Link copied with your place" : "Link copied"),
+          old = () => {
+            let i = document.createElement("textarea"), ok = !1;
+            i.value = link;
+            i.style.cssText = "position:fixed;opacity:0";
+            document.body.appendChild(i);
+            i.select();
+            try { ok = document.execCommand("copy"); } catch (e) {}
+            i.remove();
+            ok ? done() : window.prompt("Copy this link", link);
+          };
+        this.track("copy_link");
+        navigator.clipboard && navigator.clipboard.writeText ? navigator.clipboard.writeText(link).then(done, old) : old();
+      }
+      // a link that carries a place: put it where the reader looks for it
+      takePlace(q) {
+        let pos = this.progStore("pos"), par = this.progStore("par"), open = q.get("open"), put = (t) => {
+          let m = /^([a-z0-9]+)\.(\d{1,3})\.(\d{1,5})$/i.exec(t || "");
+          if (!m || !this.RP.items[m[1]] || !this.RP.items[m[1]].text) return "";
+          (pos[m[1]] = Math.min(+m[2], 100) / 100), (par[m[1]] = +m[3]);
+          return m[1];
+        };
+        (q.get("read") || "").split("_").forEach(put);
+        let id = put(open);
+        try {
+          localStorage.setItem(this.sk + "-pos", JSON.stringify(pos));
+          localStorage.setItem(this.sk + "-par", JSON.stringify(par));
+        } catch (e) {}
+        return id;
+      }
       progStore(a) {
         try {
           return JSON.parse(localStorage.getItem(this.sk + "-" + a) || "{}");
@@ -3225,37 +3307,15 @@ class Component extends DCLogic {
           boxIn: i.colourIn,
           unknown: !this.own,
           peekOpen: a.peekOpen,
-          canCopy: !a.peekOpen && a.peek == null && a.stage === "open" && !!(this.own && this.own.answers && this.own.answers.length === 3),
-          copyLabel: a.copied || (/[?&][pb]=/.test(location.search) ? "Copy link to this box" : "Copy link to my box"),
-          copyBox: () => {
-            let q = new URLSearchParams(location.search),
-              base = location.origin + location.pathname.replace(/[^/]*$/, "");
-            try {
-              let u = new URL(q.get("page"));
-              u.protocol === "https:" && (base = u.origin + u.pathname);
-            } catch (e) {}
-            let link = (window.__BOXBASE || base) + "#box=" + window.__BB.encode(this.own.answers),
-              say = (t) => {
-                this.setState({ copied: t });
-                clearTimeout(this._ct);
-                this._ct = setTimeout(() => this.setState({ copied: "" }), 2600);
-              },
-              old = () => {
-                let i = document.createElement("textarea"), ok = !1;
-                i.value = link;
-                i.style.cssText = "position:fixed;opacity:0";
-                document.body.appendChild(i);
-                i.select();
-                try { ok = document.execCommand("copy"); } catch (e) {}
-                i.remove();
-                ok ? say("Link copied") : window.prompt("Copy this link", link);
-              };
-            this.track("copy_link");
-            window.__lastLink = link;
-            navigator.clipboard && navigator.clipboard.writeText
-              ? navigator.clipboard.writeText(link).then(() => say("Link copied"), old)
-              : old();
-          },
+          canCopy: !a.peekOpen && a.peek == null && (a.stage === "open" || a.stage === "closed") && !!(this.own && this.own.answers && this.own.answers.length === 3),
+          copyCls: (a.stage === "closed" ? "lg " : "") + (a.copied ? "ok" : ""),
+          copyNote: a.copied || "",
+          copyLabel: /[?&][pb]=/.test(location.search) ? "Copy link to this box" : "Copy link to my box",
+          copyBox: () => this.copyLink(null, (t) => {
+            this.setState({ copied: t });
+            clearTimeout(this._ct);
+            this._ct = setTimeout(() => this.setState({ copied: "" }), 2600);
+          }),
           peekClosed: !a.peekOpen,
           openPeek: () => {
             (this.track("peek_open"),

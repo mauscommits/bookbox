@@ -123,9 +123,9 @@ html.split #build{min-height:239px}
   var SITE=/[?&]bg=site/.test(location.search)?'&bg=site':''; if(SITE) document.documentElement.classList.add('bb-site');
   var PG=new URLSearchParams(location.search).get('page'); if(PG) SITE+='&page='+encodeURIComponent(PG);
   // a link that carries a box (#box=curious.an-evening.mystery) goes straight to it
-  function fromLink(){ var m=location.hash.match(/^#box=([a-z0-9.-]+)$/); if(!m||!__BB.decode(m[1])) return false;
+  function fromLink(){ var m=location.hash.match(/^#box=([a-z0-9.-]+)((?:&(?:open|read)=[A-Za-z0-9._]+)*)$/); if(!m||!__BB.decode(m[1])) return false;
     try{ if(parent!==window) parent.postMessage({track:'bookbox-opened-from-a-link'},'*'); }catch(e){}
-    location.replace('box.html?r=you&b='+m[1]+SITE); return true; }
+    location.replace('box.html?r=you&b='+m[1]+m[2]+SITE); return true; }
   addEventListener('hashchange',fromLink); if(fromLink()) return;
   var busy=false, answers=[], route='build', preset=null, $=function(id){return document.getElementById(id)};
   try{ $('day').textContent='Delivered '+new Intl.DateTimeFormat('en-GB',{weekday:'long'}).format(new Date()); }catch(e){}

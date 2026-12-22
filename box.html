@@ -508,16 +508,25 @@ html.bb-embed .grain,html.bb-site .grain{display:none}
 html.mob .dtray.noq .qcard{width:210px}
 /* no string around the box in the public version */
 .band{display:none!important}
-/* the copy link keeps its place while it says "Link copied" */
-.cpy{min-width:136px;text-align:center}
-html.mob .ctl .cpy{flex:0 0 100%}
+/* copy link: a circle as tall as the button beside it */
+.cpi{position:relative;flex:none;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid currentColor;background:transparent;color:#171615;display:grid;place-items:center;cursor:pointer}
+.ctl .cpi.lg{width:48px;height:48px}
+.cpi:hover{background:rgba(23,22,21,.06)}.cpi:focus-visible{outline:2px solid #171615;outline-offset:3px}
+.cpi .ck{display:none}.cpi.ok .ck{display:block}.cpi.ok .ci{display:none}
+.cpt{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);padding:8px 12px;border-radius:4px;background:#171615;color:#F7F4EE;font:500 13px/1.2 'Inter Tight',sans-serif;letter-spacing:-.01em;white-space:nowrap;pointer-events:none}
+.cpt:empty{display:none}
+html.mob .ctl .cpi{width:62px;height:62px}html.mob .ctl .cpi svg{width:26px;height:26px}html.mob .ctl .cpt{font-size:19px;padding:12px 16px}
+.rbar .cpi{margin-left:auto}
+.rbar .cpt{left:auto;right:0;transform:none;bottom:auto;top:calc(100% + 10px);z-index:9}
+.rd.dark .rbar .cpi:hover{background:rgba(230,225,216,.1)}.rd.dark .cpt{background:#E6E1D8;color:#141312}
+.rbar .cpi{border-color:rgba(23,22,21,.25)}.rd.dark .rbar .cpi{border-color:rgba(230,225,216,.28);color:#E6E1D8}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<script src="data.js?v=2afe58db"></script>
-<script src="bookbox.js?v=2afe58db"></script>
-<script src="app.js?v=2afe58db"></script>
+<script src="data.js?v=9b186b0d"></script>
+<script src="bookbox.js?v=9b186b0d"></script>
+<script src="app.js?v=9b186b0d"></script>
 <script>
 (function(){function isMob(W,H){return W<700||(W<1100&&(W<H?W/800:W/1000)<H/900*0.97);}function fit(){var W=innerWidth,H=innerHeight,a=document.getElementById("app"),R=document.documentElement;if(isMob(W,H)){var B=W<700?560:Math.max(560,Math.min(720,W/1.12));R.classList.add("mob");R.classList.toggle("tab",W>=700);a.style.transform="none";a.style.width=B+"px";a.style.top="0";a.style.zoom=W/B;R.style.setProperty("--mvh",(H*B/W)+"px");fitBox(W/B,false);return;}R.classList.remove("tab");R.classList.remove("mob");a.style.zoom="";var s=Math.min(H/900,W/(W<H?800:1000),1.6);a.style.width=(W/s)+"px";a.style.top=Math.max(0,(H-900*s)/2)+"px";a.style.transform="scale("+s+")";}var cz=.963,tw=0;function fitBox(az,smooth){var R=document.documentElement;requestAnimationFrame(function(){var sc=document.querySelector(".scene.closed");if(!sc){return;}var vh=window.visualViewport?visualViewport.height:innerHeight,sr=sc.getBoundingClientRect(),sh=sr.height,ct=document.querySelector(".ctl"),ft=document.querySelector(".mfoot"),cr=ct?ct.getBoundingClientRect():sr,fh=ft?ft.getBoundingClientRect().height:0,cm=ct?parseFloat(getComputedStyle(ct).marginBottom)*az:0,other=(sr.top+scrollY)+(cr.bottom-sr.bottom)+cm+fh,avail=vh-other-6,t=Math.min(.963,Math.max(.5,cz*avail/sh));if(Math.abs(t-cz)<.003)return;if(!smooth){cz=t;R.style.setProperty("--lwz",t.toFixed(4));return;}var from=cz,t0=performance.now(),D=420;cancelAnimationFrame(tw);(function step(now){var k=Math.min(1,(now-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cz=from+(t-from)*e;R.style.setProperty("--lwz",cz.toFixed(4));if(k<1)tw=requestAnimationFrame(step);})(t0);});}window.__rpFit=function(sm){var W=innerWidth;if(isMob(W,innerHeight))fitBox(W/(W<700?560:Math.max(560,Math.min(720,W/1.12))),sm);};addEventListener("resize",fit);fit();addEventListener("load",fit);setTimeout(fit,400);setTimeout(fit,1200);})();
 </script>
@@ -526,6 +535,11 @@ html.mob .ctl .cpy{flex:0 0 100%}
 (function(){
   var q=new URLSearchParams(location.search);
   if(q.get('bg')==='site') document.documentElement.classList.add('bb-site');
+  if(q.get('b')&&!q.get('embed')) (function place(){   // came from a link: go to the story it was copied in
+    var A=window.__rpApp; if(!A||!document.querySelector('.tray')) return setTimeout(place,60);
+    var id=A.takePlace(q); A.forceUpdate();
+    if(id){ A.open(true); A.setState({stage:'open'},function(){ A.openReader(id,A.RP.items[id]); }); }
+  })();
   if(!q.get('embed')) return;
   document.documentElement.classList.add('bb-embed');
   var shown=0;

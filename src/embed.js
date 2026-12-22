@@ -2,6 +2,11 @@
 (function(){
   var q=new URLSearchParams(location.search);
   if(q.get('bg')==='site') document.documentElement.classList.add('bb-site');
+  if(q.get('b')&&!q.get('embed')) (function place(){   // came from a link: go to the story it was copied in
+    var A=window.__rpApp; if(!A||!document.querySelector('.tray')) return setTimeout(place,60);
+    var id=A.takePlace(q); A.forceUpdate();
+    if(id){ A.open(true); A.setState({stage:'open'},function(){ A.openReader(id,A.RP.items[id]); }); }
+  })();
   if(!q.get('embed')) return;
   document.documentElement.classList.add('bb-embed');
   var shown=0;

@@ -26,6 +26,15 @@ html.bb-embed .grain,html.bb-site .grain{display:none}
 html.mob .dtray.noq .qcard{width:210px}
 /* no string around the box in the public version */
 .band{display:none!important}
-/* the copy link keeps its place while it says "Link copied" */
-.cpy{min-width:136px;text-align:center}
-html.mob .ctl .cpy{flex:0 0 100%}
+/* copy link: a circle as tall as the button beside it */
+.cpi{position:relative;flex:none;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid currentColor;background:transparent;color:#171615;display:grid;place-items:center;cursor:pointer}
+.ctl .cpi.lg{width:48px;height:48px}
+.cpi:hover{background:rgba(23,22,21,.06)}.cpi:focus-visible{outline:2px solid #171615;outline-offset:3px}
+.cpi .ck{display:none}.cpi.ok .ck{display:block}.cpi.ok .ci{display:none}
+.cpt{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);padding:8px 12px;border-radius:4px;background:#171615;color:#F7F4EE;font:500 13px/1.2 'Inter Tight',sans-serif;letter-spacing:-.01em;white-space:nowrap;pointer-events:none}
+.cpt:empty{display:none}
+html.mob .ctl .cpi{width:62px;height:62px}html.mob .ctl .cpi svg{width:26px;height:26px}html.mob .ctl .cpt{font-size:19px;padding:12px 16px}
+.rbar .cpi{margin-left:auto}
+.rbar .cpt{left:auto;right:0;transform:none;bottom:auto;top:calc(100% + 10px);z-index:9}
+.rd.dark .rbar .cpi:hover{background:rgba(230,225,216,.1)}.rd.dark .cpt{background:#E6E1D8;color:#141312}
+.rbar .cpi{border-color:rgba(23,22,21,.25)}.rd.dark .rbar .cpi{border-color:rgba(230,225,216,.28);color:#E6E1D8}
