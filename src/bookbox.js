@@ -115,9 +115,19 @@
   function buildSeq(answers) {
     var box = build([]), prev = [];
     for (var i = 1; i <= answers.length; i++) { box = build(answers.slice(0, i), prev); prev = box.picks; }
+    box.answers = answers.slice(0, 3);
     return box;
   }
-  window.__BB = { build: build, buildSeq: buildSeq, PRESETS: PRESETS };
+  // A box as a link: the three answers after #box=, e.g. curious.an-evening.mystery
+  function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
+  function encode(answers) { return answers.map(slug).join("."); }
+  function decode(code) {
+    var lists = [MOODS, TIMES, WORLDS], parts = String(code || "").split(".");
+    if (parts.length !== 3) return null;
+    var out = parts.map(function (p, i) { return Object.keys(lists[i]).filter(function (k) { return slug(k) === p; })[0]; });
+    return out.every(Boolean) ? out : null;
+  }
+  window.__BB = { build: build, buildSeq: buildSeq, PRESETS: PRESETS, encode: encode, decode: decode };
 
   // The visitor's box lives under ?r=you, rebuilt from their saved answers.
   var q = new URLSearchParams(location.search);
@@ -125,6 +135,7 @@
     var a = [];
     try { a = JSON.parse(localStorage.getItem("bookbox-answers") || "[]"); } catch (e) {}
     if (q.get("p") && PRESETS[q.get("p")]) a = PRESETS[q.get("p")];
+    if (decode(q.get("b"))) a = decode(q.get("b"));
     RP.readers.you = buildSeq(a);
   }
 })();

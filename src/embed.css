@@ -26,3 +26,6 @@ html.bb-embed .grain,html.bb-site .grain{display:none}
 html.mob .dtray.noq .qcard{width:210px}
 /* no string around the box in the public version */
 .band{display:none!important}
+/* the copy link keeps its place while it says "Link copied" */
+.cpy{min-width:136px;text-align:center}
+html.mob .ctl .cpy{flex:0 0 100%}

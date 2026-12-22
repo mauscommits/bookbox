@@ -508,13 +508,16 @@ html.bb-embed .grain,html.bb-site .grain{display:none}
 html.mob .dtray.noq .qcard{width:210px}
 /* no string around the box in the public version */
 .band{display:none!important}
+/* the copy link keeps its place while it says "Link copied" */
+.cpy{min-width:136px;text-align:center}
+html.mob .ctl .cpy{flex:0 0 100%}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<script src="data.js?v=fb69826c"></script>
-<script src="bookbox.js?v=fb69826c"></script>
-<script src="app.js?v=fb69826c"></script>
+<script src="data.js?v=2afe58db"></script>
+<script src="bookbox.js?v=2afe58db"></script>
+<script src="app.js?v=2afe58db"></script>
 <script>
 (function(){function isMob(W,H){return W<700||(W<1100&&(W<H?W/800:W/1000)<H/900*0.97);}function fit(){var W=innerWidth,H=innerHeight,a=document.getElementById("app"),R=document.documentElement;if(isMob(W,H)){var B=W<700?560:Math.max(560,Math.min(720,W/1.12));R.classList.add("mob");R.classList.toggle("tab",W>=700);a.style.transform="none";a.style.width=B+"px";a.style.top="0";a.style.zoom=W/B;R.style.setProperty("--mvh",(H*B/W)+"px");fitBox(W/B,false);return;}R.classList.remove("tab");R.classList.remove("mob");a.style.zoom="";var s=Math.min(H/900,W/(W<H?800:1000),1.6);a.style.width=(W/s)+"px";a.style.top=Math.max(0,(H-900*s)/2)+"px";a.style.transform="scale("+s+")";}var cz=.963,tw=0;function fitBox(az,smooth){var R=document.documentElement;requestAnimationFrame(function(){var sc=document.querySelector(".scene.closed");if(!sc){return;}var vh=window.visualViewport?visualViewport.height:innerHeight,sr=sc.getBoundingClientRect(),sh=sr.height,ct=document.querySelector(".ctl"),ft=document.querySelector(".mfoot"),cr=ct?ct.getBoundingClientRect():sr,fh=ft?ft.getBoundingClientRect().height:0,cm=ct?parseFloat(getComputedStyle(ct).marginBottom)*az:0,other=(sr.top+scrollY)+(cr.bottom-sr.bottom)+cm+fh,avail=vh-other-6,t=Math.min(.963,Math.max(.5,cz*avail/sh));if(Math.abs(t-cz)<.003)return;if(!smooth){cz=t;R.style.setProperty("--lwz",t.toFixed(4));return;}var from=cz,t0=performance.now(),D=420;cancelAnimationFrame(tw);(function step(now){var k=Math.min(1,(now-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cz=from+(t-from)*e;R.style.setProperty("--lwz",cz.toFixed(4));if(k<1)tw=requestAnimationFrame(step);})(t0);});}window.__rpFit=function(sm){var W=innerWidth;if(isMob(W,innerHeight))fitBox(W/(W<700?560:Math.max(560,Math.min(720,W/1.12))),sm);};addEventListener("resize",fit);fit();addEventListener("load",fit);setTimeout(fit,400);setTimeout(fit,1200);})();
 </script>

@@ -113,14 +113,20 @@ html.split #build{min-height:239px}
     </div>
   </div>
 </div>
-<script src="data.js?v=fb69826c"></script>
-<script src="bookbox.js?v=fb69826c"></script>
+<script src="data.js?v=2afe58db"></script>
+<script src="bookbox.js?v=2afe58db"></script>
 <script>
 (function(){
   var Q=[['How do you want to feel this week?',['Cosy','Curious','Moved','On edge']],
          ['How much time do you have?',['20 min a day','An evening','A slow weekend']],
          ['Pick one world to wander into',['Literary','Fantasy','Mystery','Sci-fi','Surprise me']]];
   var SITE=/[?&]bg=site/.test(location.search)?'&bg=site':''; if(SITE) document.documentElement.classList.add('bb-site');
+  var PG=new URLSearchParams(location.search).get('page'); if(PG) SITE+='&page='+encodeURIComponent(PG);
+  // a link that carries a box (#box=curious.an-evening.mystery) goes straight to it
+  function fromLink(){ var m=location.hash.match(/^#box=([a-z0-9.-]+)$/); if(!m||!__BB.decode(m[1])) return false;
+    try{ if(parent!==window) parent.postMessage({track:'bookbox-opened-from-a-link'},'*'); }catch(e){}
+    location.replace('box.html?r=you&b='+m[1]+SITE); return true; }
+  addEventListener('hashchange',fromLink); if(fromLink()) return;
   var busy=false, answers=[], route='build', preset=null, $=function(id){return document.getElementById(id)};
   try{ $('day').textContent='Delivered '+new Intl.DateTimeFormat('en-GB',{weekday:'long'}).format(new Date()); }catch(e){}
 

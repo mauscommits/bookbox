@@ -606,6 +606,7 @@ html.mob .bxd{border-width:3px!important}
     <sc-if value="{{isClosed}}"><button class="btnp" onclick="{{open}}">{{T.open}}</button></sc-if>
     <sc-if value="{{isOpen}}"><button class="btng" onclick="{{shut}}" style="background: #F1EEE8">{{T.close}}</button></sc-if>
     <sc-if value="{{peekClosed}}"><button class="peek" onclick="{{openPeek}}">{{T.peek}}</button></sc-if>
+    <sc-if value="{{canCopy}}"><button class="peek cpy" onclick="{{copyBox}}" aria-live="polite">{{copyLabel}}</button></sc-if>
     <sc-if value="{{peekOpen}}"><div class="shelves" role="group" aria-label="{{T.otherShelves}}"><sc-for list="{{shelfBtns}}" as="s"><button class="btng sh {{s.cls}}" onclick="{{s.pick}}" aria-pressed="{{s.on}}">{{s.name}}</button></sc-for><button class="peek" onclick="{{backHome}}" style="padding: 0 12px">{{T.back}}</button></div></sc-if>
   </div>
   <footer class="mfoot">© 2026 The Bookbox</footer>
@@ -1157,6 +1158,7 @@ class Component extends DCLogic {
             rate: () => ["rated-" + n],
             want: () => ["saved"],
             peek_open: () => ["shelves-opened"],
+            copy_link: () => ["link-copied"],
             peek_shelf: () => ["shelf-" + n],
           }[a],
           h = document.documentElement;
@@ -3223,6 +3225,37 @@ class Component extends DCLogic {
           boxIn: i.colourIn,
           unknown: !this.own,
           peekOpen: a.peekOpen,
+          canCopy: !a.peekOpen && a.peek == null && a.stage === "open" && !!(this.own && this.own.answers && this.own.answers.length === 3),
+          copyLabel: a.copied || (/[?&][pb]=/.test(location.search) ? "Copy link to this box" : "Copy link to my box"),
+          copyBox: () => {
+            let q = new URLSearchParams(location.search),
+              base = location.origin + location.pathname.replace(/[^/]*$/, "");
+            try {
+              let u = new URL(q.get("page"));
+              u.protocol === "https:" && (base = u.origin + u.pathname);
+            } catch (e) {}
+            let link = (window.__BOXBASE || base) + "#box=" + window.__BB.encode(this.own.answers),
+              say = (t) => {
+                this.setState({ copied: t });
+                clearTimeout(this._ct);
+                this._ct = setTimeout(() => this.setState({ copied: "" }), 2600);
+              },
+              old = () => {
+                let i = document.createElement("textarea"), ok = !1;
+                i.value = link;
+                i.style.cssText = "position:fixed;opacity:0";
+                document.body.appendChild(i);
+                i.select();
+                try { ok = document.execCommand("copy"); } catch (e) {}
+                i.remove();
+                ok ? say("Link copied") : window.prompt("Copy this link", link);
+              };
+            this.track("copy_link");
+            window.__lastLink = link;
+            navigator.clipboard && navigator.clipboard.writeText
+              ? navigator.clipboard.writeText(link).then(() => say("Link copied"), old)
+              : old();
+          },
           peekClosed: !a.peekOpen,
           openPeek: () => {
             (this.track("peek_open"),
