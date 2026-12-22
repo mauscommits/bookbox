@@ -126,9 +126,8 @@ html.split #build{min-height:239px}
 
   /* live preview: the real box, opened, in a scaled frame */
   var fr=null, mode=null, ready=false, crop=null, full=false, rt=null;
-  // same rule the box page uses to switch to its stacked phone/tablet layout
-  function stacked(W,H){ return W<700||(W<1100&&(W<H?W/800:W/1000)<H/900*0.97); }
-  function frameMode(){ return innerWidth<700?'m':stacked(innerWidth,innerHeight)?'t':'d'; }
+  // the same widths as the stylesheet: side by side from 1100px, stacked below, narrow under 700px
+  function frameMode(){ return innerWidth<700?'m':innerWidth<1100?'t':'d'; }
   function mount(){
     if(full) return;
     var m=frameMode(), key=m+(m==='d'?innerWidth+'x'+innerHeight:'');
