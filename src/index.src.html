@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Bookbox · build your box</title>
+<meta name="claude:search" content="A working prototype of The Bookbox, a weekly box of three reading picks. Visitors answer three quick questions about mood, time and the kind of world they want, and watch a kraft box fill with books, a wildcard and a quote before opening it. Also called a reading box or book subscription box prototype.">
+<meta name="description" content="Three picks a week, chosen for your taste. Build your box in three steps.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&amp;family=Inter:wght@400;500;600&amp;family=Caveat:wght@500;600;700&amp;display=swap">
+<style>
+:root{--page:#EEEBE4}html.bb-site{--page:#F7F7F6}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);color-scheme:light;color:#171615;font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{min-height:100vh;display:flex;flex-direction:column;padding:32px 48px 40px;gap:24px}
+.hdr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:center;font:400 15px/1 Inter,sans-serif}
+.hdr b{font:700 22px/1 'Inter Tight',sans-serif;letter-spacing:-0.03em;text-align:center}
+.hdr span:last-child{text-align:right}
+.main{flex:1;width:100%;max-width:1320px;margin:0 auto;display:grid;grid-template-columns:5fr 7fr;gap:56px;align-items:center}
+.left{display:flex;flex-direction:column;gap:28px}
+.intro{display:flex;flex-direction:column;gap:10px}
+h1{margin:0;font:700 44px/1.05 'Inter Tight',sans-serif;letter-spacing:-0.03em}
+.lede{margin:0;font:400 17px/1.45 Inter,sans-serif;color:#5E5A53}
+.flow{display:flex;flex-direction:column;gap:12px}
+html.split .flow{min-height:348px}
+html.split .right{position:relative;align-self:stretch;display:block}
+.hdr{position:relative;z-index:2}
+html.split .pv{position:absolute;inset:0;max-width:none;aspect-ratio:auto;overflow:visible;background:transparent}
+html.split .pvcap{position:absolute;left:0;right:0;top:0}
+html.split #build{min-height:239px}
+.bars{display:flex;gap:6px}
+.bars span{width:28px;height:4px;border-radius:2px;background:#CFC8BC;transition:background .3s}
+.bars span.on{background:#171615}
+.card{display:flex;flex-direction:column;gap:14px;padding:20px;border-radius:14px;background:#F7F4EE;border:1px solid #CFC8BC}
+.ct{display:flex;flex-direction:column;gap:4px}
+.ct b{font:700 19px/1.15 'Inter Tight',sans-serif;letter-spacing:-0.01em}
+.ct span{font:400 14px/1.4 Inter,sans-serif;color:#5E5A53}
+.qa{display:flex;flex-direction:column;gap:10px;padding-top:14px;border-top:1px solid #E2D9C6}
+.q{font:600 13px/1.3 'Inter Tight',sans-serif;color:#5E5A53}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;padding:10px 16px;min-height:44px;border-radius:999px;background:#FBF8F1;border:1px solid #CFC8BC;font:500 14px/1 Inter,sans-serif;color:#171615;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.pill:hover{border-color:#8A857D}
+.pill.sel{background:#171615;border-color:#171615;color:#FBF8F1}
+.go{display:inline-flex;align-items:center;justify-content:center;align-self:flex-start;min-height:48px;padding:0 22px;border-radius:999px;background:#171615;color:#FBF8F1;font:600 15px/1 Inter,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.lnk{background:none;border:none;padding:0;min-height:44px;font:500 14px/1 Inter,sans-serif;color:#5E5A53;text-decoration:underline;text-underline-offset:3px;cursor:pointer;align-self:flex-start}
+.alt{display:flex;flex-direction:row;justify-content:space-between;align-items:flex-start;padding:18px 20px;border-radius:14px;background:transparent;border:1px solid #E2D9C6;width:100%;text-align:left;color:#171615;cursor:pointer;font:inherit}
+.alt b{font:700 17px/1.15 'Inter Tight',sans-serif;letter-spacing:-0.01em}
+.alt .ct span{font-size:14px}
+.alt i{font:500 20px/1 Inter,sans-serif;color:#5E5A53;font-style:normal}
+.right{display:flex;flex-direction:column;gap:12px;align-items:center}
+.pv{position:relative;overflow:hidden;width:100%;max-width:700px;aspect-ratio:1040/800;background:var(--page)}
+.pv iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0;background:var(--page);color-scheme:light;transform-origin:0 0;pointer-events:none;opacity:0;transition:opacity .4s}
+.pv iframe.ready{opacity:1}
+.pvcap{margin:0;text-align:center;font:400 17px/1.4 Inter,sans-serif;color:#5E5A53}
+.fade{animation:fd .35s ease both}
+@keyframes fd{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+[hidden]{display:none!important}
+/* tablet: stacked */
+@media (max-width:1099px){
+  .wrap{padding:28px 40px 36px}
+  .main{grid-template-columns:1fr;gap:28px;max-width:720px;align-items:start}
+  .left{display:contents}
+  .intro{order:1}.right{order:2}.flow{order:3}
+  h1{font-size:38px}
+  .pv{max-width:560px}
+}
+/* mobile */
+@media (max-width:699px){
+  .wrap{padding:18px 16px 20px;gap:16px}
+  .hdr{font-size:13px}.hdr b{font-size:14px}
+  .main{gap:16px}
+  h1{font-size:28px}.lede{font-size:15px}
+  .pv{max-width:240px;aspect-ratio:390/790}
+  .pvcap{font-size:13px}
+  .pill{padding:10px 12px}
+}
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap">
+  <div class="hdr" id="hdr"><span>Your first box</span><b>The Bookbox</b><span id="day">Delivered Friday</span></div>
+  <div class="main">
+    <div class="left" id="left">
+      <div class="intro">
+        <h1>Three picks a week, chosen for your taste.</h1>
+        <p class="lede">Instead of three hundred options, a small box of reading curated to you.</p>
+      </div>
+      <div class="flow">
+        <div class="bars" id="bars" role="img" aria-label="Step 1 of 3"><span class="on"></span><span></span><span></span></div>
+        <div class="card" id="build">
+          <span class="ct"><b>Build your box in 3 steps</b><span>Mood, time, one world. Under a minute.</span></span>
+          <div class="qa" id="qa">
+            <span class="q" id="q" aria-live="polite">How do you want to feel this week?</span>
+            <div class="opts" id="opts"></div>
+            <div class="row" id="doneRow" hidden><a class="go" id="openMine" href="box.html?r=you">Open my box</a><button class="lnk" id="restart" type="button">Start over</button></div>
+          </div>
+        </div>
+        <button class="lnk" id="toReader" type="button" hidden>Or peek at a reader's box instead</button>
+        <button class="alt" id="readerAlt" type="button"><span class="ct"><b>Or peek at a reader's box</b><span>Ready-made for 4 kinds of reader.</span></span><i aria-hidden="true">+</i></button>
+        <div class="card" id="reader" hidden>
+          <span class="ct"><b>Peek at a reader's box</b><span>Ready-made for 4 kinds of reader.</span></span>
+          <div class="qa">
+            <div class="opts" id="readers"></div>
+            <div class="row" id="readerRow" hidden><a class="go" id="openReader" href="#">Open this box</a></div>
+          </div>
+        </div>
+        <button class="lnk" id="toBuild" type="button" hidden>Or build your own box instead</button>
+      </div>
+    </div>
+    <div class="right">
+      <div class="pv" id="pv"></div>
+      <p class="pvcap" id="pvcap">Your box fills in as you answer</p>
+    </div>
+  </div>
+</div>
+<script src="data.js?v={{V}}"></script>
+<script src="bookbox.js?v={{V}}"></script>
+<script>
+(function(){
+  var Q=[['How do you want to feel this week?',['Cosy','Curious','Moved','On edge']],
+         ['How much time do you have?',['20 min a day','An evening','A slow weekend']],
+         ['Pick one world to wander into',['Literary','Fantasy','Mystery','Sci-fi','Surprise me']]];
+  var SITE=/[?&]bg=site/.test(location.search)?'&bg=site':''; if(SITE) document.documentElement.classList.add('bb-site');
+  var busy=false, answers=[], route='build', preset=null, $=function(id){return document.getElementById(id)};
+  try{ $('day').textContent='Delivered '+new Intl.DateTimeFormat('en-GB',{weekday:'long'}).format(new Date()); }catch(e){}
+
+  /* live preview: the real box, opened, in a scaled frame */
+  var fr=null, mode=null, ready=false, crop=null, full=false, rt=null;
+  // same rule the box page uses to switch to its stacked phone/tablet layout
+  function stacked(W,H){ return W<700||(W<1100&&(W<H?W/800:W/1000)<H/900*0.97); }
+  function frameMode(){ return innerWidth<700?'m':stacked(innerWidth,innerHeight)?'t':'d'; }
+  function mount(){
+    if(full) return;
+    var m=frameMode(), key=m+(m==='d'?innerWidth+'x'+innerHeight:'');
+    if(key===mode) return fit(); mode=key; ready=false; crop=null;
+    $('pv').innerHTML=''; fr=document.createElement('iframe');
+    fr.title='Preview of your box'; fr.setAttribute('tabindex','-1'); fr.setAttribute('aria-hidden','true');
+    fr.src='box.html?r=you&embed=1'+SITE;
+    if(m==='d'){fr.width=innerWidth;fr.height=innerHeight;} else if(m==='t'){fr.width=1440;fr.height=900;} else {fr.width=390;fr.height=1000;}
+    $('pv').appendChild(fr); fit();
+  }
+  var cur=null;
+  function fit(){
+    if(!fr||full) return; var pv=$('pv');
+    document.documentElement.classList.toggle('split',mode[0]==='d');
+    if(mode[0]==='m'){ var k2=pv.clientWidth/390; fr.style.transform='scale('+k2+') translate(0,-20px)'; return; }
+    if(!crop) return;
+    var bx=crop[0],by=crop[1],bw=crop[2],bh=crop[3];
+    if(mode[0]==='t'){
+      var c=[bx-bw*.125,by-bw*.126,bw*1.385,bh+bw*.212];
+      pv.style.aspectRatio=c[2]+'/'+c[3]; var k=pv.clientWidth/c[2];
+      fr.style.transform='scale('+k+') translate('+(-c[0])+'px,'+(-c[1])+'px)'; fr.style.clipPath=''; return;
+    }
+    // desktop: box top meets the heading's top, box bottom meets the card's bottom
+    var pr=pv.getBoundingClientRect(), top=document.querySelector('h1').getBoundingClientRect().top-pr.top,
+        bot=$('build').getBoundingClientRect().bottom-pr.top, k=(bot-top)/bh,
+        X=(pr.width-bw*k)/2-bx*k, Y=top-by*k, FW=+fr.width, FH=+fr.height;
+    var clip='inset('+Math.max(0,by-bw*.14)+'px '+Math.max(0,FW-(bx+bw)-bw*.32)+'px '+Math.max(0,FH-(by+bh)-bw*.1)+'px '+Math.max(0,bx-bw*.06)+'px)';
+    fr.style.transform='translate('+X+'px,'+Y+'px) scale('+k+')'; fr.style.clipPath=clip;
+    $('pvcap').style.top=(bot+18)+'px';
+    cur={X:X,Y:Y,k:k,clip:clip};
+  }
+  addEventListener('message',function(e){ if(e.data&&e.data.bb==='rect'&&fr&&e.source===fr.contentWindow){ crop=e.data.r; fit(); }});
+  addEventListener('resize',function(){ clearTimeout(rt); rt=setTimeout(mount,250); });
+
+  /* finishing: the preview box grows into the box page */
+  function grow(){
+    full=true; busy=true;
+    try{localStorage.setItem('bookbox-answers',JSON.stringify(answers))}catch(e){}
+    var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(mode[0]!=='d'||!cur||reduce){
+      document.body.animate([{opacity:1},{opacity:0}],{duration:reduce?1:350,fill:'forwards'});
+      setTimeout(function(){ location.href='box.html?r=you'+SITE; },reduce?0:360); return;
+    }
+    var W=innerWidth,H=innerHeight, pr=$('pv').getBoundingClientRect();
+    var from='translate('+(pr.left+cur.X)+'px,'+(pr.top+cur.Y)+'px) scale('+cur.k+')', clip0=cur.clip;
+    var pv=$('pv'); pv.style.cssText='position:fixed;left:0;top:0;width:'+W+'px;height:'+H+'px;max-width:none;aspect-ratio:auto;overflow:visible;z-index:1;background:transparent';
+    fr.style.cssText='position:absolute;left:0;top:0;border:0;transform-origin:0 0;opacity:1;background:var(--page);pointer-events:none;transform:'+from+';clip-path:'+clip0;
+    [$('hdr'),$('left'),$('pvcap')].forEach(function(el){ el.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease',fill:'forwards'}); });
+    var ease='cubic-bezier(.65,0,.25,1)';
+    fr.animate([{transform:from,clipPath:clip0},{transform:'translate(0px,0px) scale(1)',clipPath:'inset(0px 0px 0px 0px)'}],{duration:800,easing:ease,fill:'forwards'});
+    setTimeout(function(){ fr.contentWindow.postMessage({bbFull:true},'*'); },450);
+    setTimeout(function(){
+      fr.style.transform='none'; fr.style.clipPath='none'; fr.getAnimations().forEach(function(a){a.cancel()});
+      fr.style.width='100vw'; fr.style.height='100vh'; fr.style.pointerEvents='auto';
+      fr.removeAttribute('aria-hidden'); fr.removeAttribute('tabindex'); fr.title='Your Bookbox';
+      [$('hdr'),$('left'),$('pvcap')].forEach(function(el){el.style.visibility='hidden'}); try{fr.contentWindow.focus()}catch(e){}
+    },820);
+  }
+  function send(){ if(ready&&fr) fr.contentWindow.postMessage({bbAnswers:preset||answers},'*'); }
+  addEventListener('message',function(e){ if(e.data&&e.data.bb==='ready'&&fr&&e.source===fr.contentWindow){ ready=true; fr.classList.add('ready'); send(); }});
+
+  /* build route */
+  function render(){
+    var step=answers.length;
+    [].forEach.call($('bars').children,function(s,i){ s.classList.toggle('on', i<=Math.min(step,2)); });
+    $('bars').setAttribute('aria-label','Step '+Math.min(step+1,3)+' of 3');
+    var done=step>=3;
+    $('q').textContent=done?'Your box is ready':Q[step][0];
+    $('opts').innerHTML=''; $('opts').hidden=done; $('doneRow').hidden=!done;
+    if(!done) Q[step][1].forEach(function(l){
+      var b=document.createElement('button'); b.type='button'; b.className='pill'; b.textContent=l;
+      b.onclick=function(){ if(busy) return; busy=true; b.classList.add('sel'); window.__say('step_'+(step+1),l); setTimeout(function(){ answers.push(l); preset=null; send(); swap(render,function(){busy=false}); },180); };
+      $('opts').appendChild(b);
+    });
+    $('pvcap').textContent=done?'Your box is ready':(step?'Your box fills in as you answer · '+step+' of 3':'Your box fills in as you answer');
+    var b=route==='build';
+    $('build').hidden=!b; $('bars').hidden=!b; $('readerAlt').hidden=!(b&&step===0); $('toReader').hidden=!(b&&step>0);
+    $('reader').hidden=b; $('toBuild').hidden=b;
+  }
+  $('openMine').onclick=function(e){ e.preventDefault(); if(!full){ window.__say('open_mine'); grow(); } };
+  $('openReader').addEventListener('click',function(){ window.__say('open_reader',$('pvcap').textContent.split(' · ')[0]); });
+  $('restart').onclick=function(){ answers=[]; send(); swap(render); };
+  function goReader(){ route='reader'; window.__say('path_reader'); render(); }
+  $('readerAlt').onclick=goReader; $('toReader').onclick=goReader;
+  $('toBuild').onclick=function(){ route='build'; answers=[]; preset=null; [].forEach.call($('readers').children,function(x){x.classList.remove('sel')}); $('readerRow').hidden=true; send(); render(); };
+
+  /* reader route: one tap fills the preview with a ready-made box */
+  Object.keys(__BB.PRESETS).forEach(function(name){
+    var b=document.createElement('button'); b.type='button'; b.className='pill'; b.textContent=name;
+    b.onclick=function(){
+      [].forEach.call($('readers').children,function(x){x.classList.toggle('sel',x===b)});
+      preset=__BB.PRESETS[name]; window.__say('reader',name); send();
+      $('openReader').href='box.html?r=you&p='+encodeURIComponent(name)+SITE;
+      $('openReader').textContent='Open this box'; $('readerRow').hidden=false;
+      $('pvcap').textContent=name+' · '+preset.join(' · ');
+    };
+    $('readers').appendChild(b);
+  });
+
+  /* step change: fade the question out, resize the card, fade the next one in */
+  function swap(fn,done){
+    var qa=$('qa'), card=$('build'), reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(reduce||!qa.animate){ fn(); done&&done(); return; }
+    var h0=card.offsetHeight;
+    var out=qa.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-6px)'}],{duration:150,easing:'cubic-bezier(.4,0,1,1)',fill:'forwards'});
+    setTimeout(function(){
+      fn(); var h1=card.offsetHeight; out.cancel();
+      if(h1!==h0) card.animate([{height:h0+'px'},{height:h1+'px'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)'});
+      $('q').animate([{opacity:0,transform:'translateY(6px)'},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
+      [].forEach.call(qa.querySelectorAll('.pill,.go,.lnk'),function(p,i){
+        p.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:280,delay:50+i*35,easing:'cubic-bezier(.2,.8,.2,1)',fill:'backwards'});
+      });
+      setTimeout(function(){ done&&done(); },300);
+    },150);
+  }
+  render(); mount();
+
+  /* say what happened to the page around this one (no names, no server; see README) */
+  var say=function(ev,item){ try{ if(parent!==window) parent.postMessage({bookbox:ev,item:item||''},'*'); }catch(e){} };
+  addEventListener('message',function(e){ if(full&&fr&&e.source===fr.contentWindow&&e.data&&e.data.bookbox) say(e.data.bookbox,e.data.item); });
+  window.__say=say; say('start');
+})();
+</script>
+</body>
+</html>

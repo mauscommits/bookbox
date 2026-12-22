@@ -1,0 +1,28 @@
+header,.ctl,.mfoot{transition:opacity .45s ease}
+html.bb-embed header,html.bb-embed .ctl,html.bb-embed .mfoot{opacity:0;pointer-events:none}
+html.bb-embed .cap{visibility:hidden}
+.band{transition:opacity .45s ease}
+html.bb-embed .band{opacity:0}
+html,body,.pd{transition:background-color .45s ease}
+:root{--page:#F1EEE8}
+html.bb-embed{--page:#EEEBE4}
+html.bb-site,html.bb-site.bb-embed{--page:#F7F7F6}
+html,body,html.mob,html.mob body,.pd{background-color:var(--page)!important}
+html.bb-embed{color-scheme:light}
+html.bb-embed.mob #app{transform:scale(.8)!important;transform-origin:50% 0!important}
+html.bb-embed .grain,html.bb-site .grain{display:none}
+/* before an answer: blank covers, a blank band and a blank note */
+.bb-blank.book{background-color:#E6DBC5!important}
+.bb-blank.qcard{background-color:#F3E9C9!important;background-image:none!important}
+.bb-blank>*{visibility:hidden!important}
+.bb-blank>.obi{visibility:visible!important;background:#D3C4A6!important}.bb-blank>.obi>*{visibility:hidden!important}
+.bb-empty>.rtag,.bb-empty>.tip{visibility:hidden!important}
+.bb-in{animation:bbIn .7s cubic-bezier(.2,.8,.2,1) both}
+@keyframes bbIn{from{opacity:0;transform:translateY(-26px) scale(.96)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.bb-in{animation:none}}
+/* no film ticket: the note takes the first place, the journal the second */
+.dtray.noq{grid-template-columns:auto minmax(0,1fr)}
+.dtray.noq .qcard{width:220px}
+html.mob .dtray.noq .qcard{width:210px}
+/* no string around the box in the public version */
+.band{display:none!important}
