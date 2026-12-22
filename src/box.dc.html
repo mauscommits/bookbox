@@ -1148,12 +1148,22 @@ class Component extends DCLogic {
           : "own";
       }
       track(a, l, n) {
-        // No names, no server. The page around the box may count these (see README, "Tracking").
-        try {
-          window.parent !== window &&
-            !document.documentElement.classList.contains("bb-embed") &&
-            window.parent.postMessage({ bookbox: a, item: l || "", val: n == null ? "" : String(n) }, "*");
-        } catch (d) {}
+        // Tells the page around the box what was used, so it can be counted (README, "Tracking"). No names, no server.
+        let m = {
+            box_open: () => ["box-opened"],
+            item_open: () => ["item-opened", "item-" + l],
+            read_open: () => ["read", "read-" + l],
+            read_progress: () => (/^(50|100)/.test(String(n)) ? ["read-" + parseInt(n)] : []),
+            rate: () => ["rated-" + n],
+            want: () => ["saved"],
+            peek_open: () => ["shelves-opened"],
+            peek_shelf: () => ["shelf-" + n],
+          }[a],
+          h = document.documentElement;
+        if (!m || window.parent === window || h.classList.contains("bb-embed")) return;
+        m().forEach((t) =>
+          window.parent.postMessage({ track: "bookbox-" + t.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 48) }, "*"),
+        );
       }
       save() {
         try {

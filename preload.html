@@ -1,0 +1,5 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Loading the Bookbox early</title><meta name="robots" content="noindex"></head><body><script>
+// Opened invisibly by the portfolio when the Bookbox card opens. It only downloads the box's files, so the box opens sooner.
+Promise.all(["app.js?v=fb69826c", "data.js?v=fb69826c", "bookbox.js?v=fb69826c"].map(function(f){return fetch(f,{priority:'low'}).then(function(r){return r.arrayBuffer()}).catch(function(){})})).then(function(){window.done=true});
+var l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Caveat:wght@500;600;700&display=swap';document.head.append(l);
+</script></body></html>

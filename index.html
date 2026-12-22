@@ -113,8 +113,8 @@ html.split #build{min-height:239px}
     </div>
   </div>
 </div>
-<script src="data.js?v=2615b3f4"></script>
-<script src="bookbox.js?v=2615b3f4"></script>
+<script src="data.js?v=fb69826c"></script>
+<script src="bookbox.js?v=fb69826c"></script>
 <script>
 (function(){
   var Q=[['How do you want to feel this week?',['Cosy','Curious','Moved','On edge']],
@@ -200,7 +200,7 @@ html.split #build{min-height:239px}
     $('opts').innerHTML=''; $('opts').hidden=done; $('doneRow').hidden=!done;
     if(!done) Q[step][1].forEach(function(l){
       var b=document.createElement('button'); b.type='button'; b.className='pill'; b.textContent=l;
-      b.onclick=function(){ if(busy) return; busy=true; b.classList.add('sel'); window.__say('step_'+(step+1),l); setTimeout(function(){ answers.push(l); preset=null; send(); swap(render,function(){busy=false}); },180); };
+      b.onclick=function(){ if(busy) return; busy=true; b.classList.add('sel'); window.__say('step-'+(step+1),l); setTimeout(function(){ answers.push(l); preset=null; send(); swap(render,function(){busy=false}); },180); };
       $('opts').appendChild(b);
     });
     $('pvcap').textContent=done?'Your box is ready':(step?'Your box fills in as you answer · '+step+' of 3':'Your box fills in as you answer');
@@ -208,10 +208,10 @@ html.split #build{min-height:239px}
     $('build').hidden=!b; $('bars').hidden=!b; $('readerAlt').hidden=!(b&&step===0); $('toReader').hidden=!(b&&step>0);
     $('reader').hidden=b; $('toBuild').hidden=b;
   }
-  $('openMine').onclick=function(e){ e.preventDefault(); if(!full){ window.__say('open_mine'); grow(); } };
-  $('openReader').addEventListener('click',function(){ window.__say('open_reader',$('pvcap').textContent.split(' · ')[0]); });
+  $('openMine').onclick=function(e){ e.preventDefault(); if(!full){ window.__say('open-my-box'); grow(); } };
+  $('openReader').addEventListener('click',function(){ window.__say('open-reader-box',$('pvcap').textContent.split(' · ')[0]); });
   $('restart').onclick=function(){ answers=[]; send(); swap(render); };
-  function goReader(){ route='reader'; window.__say('path_reader'); render(); }
+  function goReader(){ route='reader'; window.__say('path-reader'); render(); }
   $('readerAlt').onclick=goReader; $('toReader').onclick=goReader;
   $('toBuild').onclick=function(){ route='build'; answers=[]; preset=null; [].forEach.call($('readers').children,function(x){x.classList.remove('sel')}); $('readerRow').hidden=true; send(); render(); };
 
@@ -247,9 +247,9 @@ html.split #build{min-height:239px}
   render(); mount();
 
   /* say what happened to the page around this one (no names, no server; see README) */
-  var say=function(ev,item){ try{ if(parent!==window) parent.postMessage({bookbox:ev,item:item||''},'*'); }catch(e){} };
-  addEventListener('message',function(e){ if(full&&fr&&e.source===fr.contentWindow&&e.data&&e.data.bookbox) say(e.data.bookbox,e.data.item); });
-  window.__say=say; say('start');
+  var say=function(ev,item){ try{ if(parent!==window) parent.postMessage({track:('bookbox-'+ev+(item?'-'+item:'')).toLowerCase().replace(/[^a-z0-9]+/g,'-')},'*'); }catch(e){} };
+  addEventListener('message',function(e){ if(full&&fr&&e.source===fr.contentWindow&&e.data&&e.data.track) parent!==window&&parent.postMessage({track:e.data.track},'*'); });
+  window.__say=say; say('opened');
 })();
 </script>
 </body>

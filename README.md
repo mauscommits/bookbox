@@ -7,4 +7,4 @@ Three picks a week, chosen for your taste. A small, playable version: answer thr
 - `?bg=site` sets the page behind the box to #F7F7F6.
 
 ## Tracking
-The page sends nothing to any server. When it sits inside another page it tells that page what happened, as `{bookbox: "step_1", item: "Curious"}`. Events: `start`, `step_1` to `step_3`, `path_reader`, `reader`, `open_mine`, `open_reader`, then the box's own (`box_open`, `item_open`, `read_open`, `rate`, …). No names or typed text.
+The page sends nothing to any server. When it sits inside another page it tells that page what was used, as `{track: "bookbox-step-1-curious"}`, and that page may count it. No names or typed text.
