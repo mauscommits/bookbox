@@ -71,10 +71,15 @@ html.split #build{min-height:239px}
   .hdr{font-size:13px}.hdr b{font-size:14px}
   .main{gap:16px}
   h1{font-size:28px}.lede{font-size:15px}
-  .pv{max-width:240px;aspect-ratio:390/790}
+  .pv{max-width:none;aspect-ratio:auto;height:486px}
   .pvcap{font-size:13px}
   .pill{padding:10px 12px}
 }
+/* side by side on a short screen (a tablet held sideways): tighter edges, so nothing needs its own scroll */
+@media (min-width:1100px) and (max-height:700px){.wrap{padding:22px 48px 16px;gap:12px}}
+/* inside the portfolio on phones and tablets: the page around it gives it its full height, so there is one scroll */
+html.fr,html.fr body{overflow:hidden}
+html.fr .wrap{min-height:var(--sh)}
 </style>
 </head>
 <body>
@@ -114,8 +119,8 @@ html.split #build{min-height:239px}
     </div>
   </div>
 </div>
-<script src="data.js?v=9b186b0d"></script>
-<script src="bookbox.js?v=9b186b0d"></script>
+<script src="data.js?v=30862c07"></script>
+<script src="bookbox.js?v=30862c07"></script>
 <script>
 (function(){
   var Q=[['How do you want to feel this week?',['Cosy','Curious','Moved','On edge']],
@@ -123,6 +128,7 @@ html.split #build{min-height:239px}
          ['Pick one world to wander into',['Literary','Fantasy','Mystery','Sci-fi','Surprise me']]];
   var SITE=/[?&]bg=site/.test(location.search)?'&bg=site':''; if(SITE) document.documentElement.classList.add('bb-site');
   var PG=new URLSearchParams(location.search).get('page'); if(PG) SITE+='&page='+encodeURIComponent(PG);
+  var VH=+new URLSearchParams(location.search).get('vh')||0; if(VH) SITE+='&vh='+VH;
   // a link that carries a box (#box=curious.an-evening.mystery) goes straight to it
   function fromLink(){ var m=location.hash.match(/^#box=([a-z0-9.-]+)((?:&(?:open|read)=[A-Za-z0-9._]+)*)$/); if(!m||!__BB.decode(m[1])) return false;
     try{ if(parent!==window) parent.postMessage({track:'bookbox-opened-from-a-link'},'*'); }catch(e){}
@@ -141,7 +147,7 @@ html.split #build{min-height:239px}
     if(key===mode) return fit(); mode=key; ready=false; crop=null;
     $('pv').innerHTML=''; fr=document.createElement('iframe');
     fr.title='Preview of your box'; fr.setAttribute('tabindex','-1'); fr.setAttribute('aria-hidden','true');
-    fr.src='box.html?r=you&embed=1'+SITE;
+    fr.setAttribute('scrolling','no'); fr.src='box.html?r=you&embed=1'+SITE;
     if(m==='d'){fr.width=innerWidth;fr.height=innerHeight;} else if(m==='t'){fr.width=1440;fr.height=900;} else {fr.width=390;fr.height=1000;}
     $('pv').appendChild(fr); fit();
   }
@@ -149,9 +155,11 @@ html.split #build{min-height:239px}
   function fit(){
     if(!fr||full) return; var pv=$('pv');
     document.documentElement.classList.toggle('split',mode[0]==='d');
-    if(mode[0]==='m'){ var k2=pv.clientWidth/390; fr.style.transform='scale('+k2+') translate(0,-20px)'; return; }
     if(!crop) return;
     var bx=crop[0],by=crop[1],bw=crop[2],bh=crop[3];
+    // phone: the box itself fills the space, with just enough room for its shadow
+    if(mode[0]==='m'){ var km=Math.min(pv.clientHeight/(bh+bw*.18),pv.clientWidth/(bw*1.3));
+      fr.style.transform='translate('+((pv.clientWidth-bw*km)/2-bx*km)+'px,'+(bw*.09-by)*km+'px) scale('+km+')'; return; }
     if(mode[0]==='t'){
       var c=[bx-bw*.125,by-bw*.126,bw*1.385,bh+bw*.212];
       pv.style.aspectRatio=c[2]+'/'+c[3]; var k=pv.clientWidth/c[2];
@@ -251,10 +259,16 @@ html.split #build{min-height:239px}
     },150);
   }
   render(); mount();
+  if(VH&&parent!==window){
+    var R=document.documentElement, last=-1, tell=function(){ var one=innerWidth<1100; R.classList.toggle('fr',one); R.style.setProperty('--sh',VH+'px');
+      var h=one?Math.ceil($('wrap').getBoundingClientRect().height):0; if(h!==last){ last=h; parent.postMessage({frame:{h:h}},'*'); } };
+    tell(); new ResizeObserver(tell).observe($('wrap')); addEventListener('resize',tell);
+  }
 
   /* say what happened to the page around this one (no names, no server; see README) */
   var say=function(ev,item){ try{ if(parent!==window) parent.postMessage({track:('bookbox-'+ev+(item?'-'+item:'')).toLowerCase().replace(/[^a-z0-9]+/g,'-')},'*'); }catch(e){} };
   addEventListener('message',function(e){ if(full&&fr&&e.source===fr.contentWindow&&e.data&&e.data.track) parent!==window&&parent.postMessage({track:e.data.track},'*'); });
+  addEventListener('message',function(e){ if(full&&fr&&e.source===fr.contentWindow&&e.data&&e.data.frame) parent!==window&&parent.postMessage({frame:e.data.frame},'*'); });
   window.__say=say; say('opened');
 })();
 </script>

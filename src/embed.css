@@ -38,3 +38,12 @@ html.mob .ctl .cpi{width:62px;height:62px}html.mob .ctl .cpi svg{width:26px;heig
 .rbar .cpt{left:auto;right:0;transform:none;bottom:auto;top:calc(100% + 10px);z-index:9}
 .rd.dark .rbar .cpi:hover{background:rgba(230,225,216,.1)}.rd.dark .cpt{background:#E6E1D8;color:#141312}
 .rbar .cpi{border-color:rgba(23,22,21,.25)}.rd.dark .rbar .cpi{border-color:rgba(230,225,216,.28);color:#E6E1D8}
+/* the preview is a picture of the box: it never shows a scrollbar */
+html.bb-embed,html.bb-embed body,html.bb-embed.mob,html.bb-embed.mob body{overflow:hidden!important}
+/* one scroll: the page around the box has its full height (see oneScroll in embed.js) */
+html.fr,html.fr body,html.fr.mob,html.fr.mob body{overflow:hidden!important;min-height:0}
+html.fr .rd{inset:auto 0;top:var(--vt,0px);height:var(--vs,100%);overscroll-behavior:contain}
+html.fr .rd *{overscroll-behavior:contain}
+html.fr.mob .fx,html.fr.mob .veil,html.fr.mob .player{inset:auto 0!important;top:calc(var(--vt,0px) / var(--z,1))!important;height:calc(var(--vs,100vh) / var(--z,1))!important;overscroll-behavior:contain}
+html.fr.mob .fx .xbtn{top:calc(var(--vt,0px) / var(--z,1) + 96px)!important}html.fr.mob.tab .fx .xbtn{top:calc(var(--vt,0px) / var(--z,1) + 84px)!important}
+.rd,.rd *{overscroll-behavior:contain}

@@ -520,15 +520,24 @@ html.mob .ctl .cpi{width:62px;height:62px}html.mob .ctl .cpi svg{width:26px;heig
 .rbar .cpt{left:auto;right:0;transform:none;bottom:auto;top:calc(100% + 10px);z-index:9}
 .rd.dark .rbar .cpi:hover{background:rgba(230,225,216,.1)}.rd.dark .cpt{background:#E6E1D8;color:#141312}
 .rbar .cpi{border-color:rgba(23,22,21,.25)}.rd.dark .rbar .cpi{border-color:rgba(230,225,216,.28);color:#E6E1D8}
+/* the preview is a picture of the box: it never shows a scrollbar */
+html.bb-embed,html.bb-embed body,html.bb-embed.mob,html.bb-embed.mob body{overflow:hidden!important}
+/* one scroll: the page around the box has its full height (see oneScroll in embed.js) */
+html.fr,html.fr body,html.fr.mob,html.fr.mob body{overflow:hidden!important;min-height:0}
+html.fr .rd{inset:auto 0;top:var(--vt,0px);height:var(--vs,100%);overscroll-behavior:contain}
+html.fr .rd *{overscroll-behavior:contain}
+html.fr.mob .fx,html.fr.mob .veil,html.fr.mob .player{inset:auto 0!important;top:calc(var(--vt,0px) / var(--z,1))!important;height:calc(var(--vs,100vh) / var(--z,1))!important;overscroll-behavior:contain}
+html.fr.mob .fx .xbtn{top:calc(var(--vt,0px) / var(--z,1) + 96px)!important}html.fr.mob.tab .fx .xbtn{top:calc(var(--vt,0px) / var(--z,1) + 84px)!important}
+.rd,.rd *{overscroll-behavior:contain}
 </style>
 </head>
 <body>
 <div id="app"></div>
-<script src="data.js?v=9b186b0d"></script>
-<script src="bookbox.js?v=9b186b0d"></script>
-<script src="app.js?v=9b186b0d"></script>
+<script src="data.js?v=30862c07"></script>
+<script src="bookbox.js?v=30862c07"></script>
+<script src="app.js?v=30862c07"></script>
 <script>
-(function(){function isMob(W,H){return W<700||(W<1100&&(W<H?W/800:W/1000)<H/900*0.97);}function fit(){var W=innerWidth,H=innerHeight,a=document.getElementById("app"),R=document.documentElement;if(isMob(W,H)){var B=W<700?560:Math.max(560,Math.min(720,W/1.12));R.classList.add("mob");R.classList.toggle("tab",W>=700);a.style.transform="none";a.style.width=B+"px";a.style.top="0";a.style.zoom=W/B;R.style.setProperty("--mvh",(H*B/W)+"px");fitBox(W/B,false);return;}R.classList.remove("tab");R.classList.remove("mob");a.style.zoom="";var s=Math.min(H/900,W/(W<H?800:1000),1.6);a.style.width=(W/s)+"px";a.style.top=Math.max(0,(H-900*s)/2)+"px";a.style.transform="scale("+s+")";}var cz=.963,tw=0;function fitBox(az,smooth){var R=document.documentElement;requestAnimationFrame(function(){var sc=document.querySelector(".scene.closed");if(!sc){return;}var vh=window.visualViewport?visualViewport.height:innerHeight,sr=sc.getBoundingClientRect(),sh=sr.height,ct=document.querySelector(".ctl"),ft=document.querySelector(".mfoot"),cr=ct?ct.getBoundingClientRect():sr,fh=ft?ft.getBoundingClientRect().height:0,cm=ct?parseFloat(getComputedStyle(ct).marginBottom)*az:0,other=(sr.top+scrollY)+(cr.bottom-sr.bottom)+cm+fh,avail=vh-other-6,t=Math.min(.963,Math.max(.5,cz*avail/sh));if(Math.abs(t-cz)<.003)return;if(!smooth){cz=t;R.style.setProperty("--lwz",t.toFixed(4));return;}var from=cz,t0=performance.now(),D=420;cancelAnimationFrame(tw);(function step(now){var k=Math.min(1,(now-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cz=from+(t-from)*e;R.style.setProperty("--lwz",cz.toFixed(4));if(k<1)tw=requestAnimationFrame(step);})(t0);});}window.__rpFit=function(sm){var W=innerWidth;if(isMob(W,innerHeight))fitBox(W/(W<700?560:Math.max(560,Math.min(720,W/1.12))),sm);};addEventListener("resize",fit);fit();addEventListener("load",fit);setTimeout(fit,400);setTimeout(fit,1200);})();
+(function(){var P=new URLSearchParams(location.search),VH=P.get("embed")?0:+P.get("vh")||0;function SH(){return VH&&innerWidth<1100?VH:innerHeight}function isMob(W,H){return W<=900||(W<1100&&(W<H?W/800:W/1000)<H/900*0.97);}function fit(){var W=innerWidth,H=SH(),a=document.getElementById("app"),R=document.documentElement;if(isMob(W,H)){var B=W<700?560:Math.max(560,Math.min(720,W/1.12));R.classList.add("mob");R.classList.toggle("tab",W>=700);a.style.transform="none";a.style.width=B+"px";a.style.top="0";a.style.zoom=W/B;R.style.setProperty("--z",W/B);R.style.setProperty("--mvh",(H*B/W)+"px");fitBox(W/B,false);return;}R.classList.remove("tab");R.classList.remove("mob");a.style.zoom="";var s=Math.min(H/900,W/(W<H?800:1000),1.6);a.style.width=(W/s)+"px";a.style.top=Math.max(0,(H-900*s)/2)+"px";a.style.transform="scale("+s+")";}var cz=.963,tw=0;function fitBox(az,smooth){var R=document.documentElement;requestAnimationFrame(function(){var sc=document.querySelector(".scene.closed");if(!sc){return;}var vh=VH?SH():window.visualViewport?visualViewport.height:innerHeight,sr=sc.getBoundingClientRect(),sh=sr.height,ct=document.querySelector(".ctl"),ft=document.querySelector(".mfoot"),cr=ct?ct.getBoundingClientRect():sr,fh=ft&&!VH?ft.getBoundingClientRect().height:0,cm=ct?parseFloat(getComputedStyle(ct).marginBottom)*az:0,other=(sr.top+scrollY)+(cr.bottom-sr.bottom)+cm+fh,avail=vh-other-6,t=Math.min(.963,Math.max(.5,cz*avail/sh));if(Math.abs(t-cz)<.003)return;if(!smooth){cz=t;R.style.setProperty("--lwz",t.toFixed(4));return;}var from=cz,t0=performance.now(),D=420;cancelAnimationFrame(tw);(function step(now){var k=Math.min(1,(now-t0)/D),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cz=from+(t-from)*e;R.style.setProperty("--lwz",cz.toFixed(4));if(k<1)tw=requestAnimationFrame(step);})(t0);});}window.__rpFit=function(sm){var W=innerWidth;if(isMob(W,SH()))fitBox(W/(W<700?560:Math.max(560,Math.min(720,W/1.12))),sm);};addEventListener("resize",fit);fit();addEventListener("load",fit);setTimeout(fit,400);setTimeout(fit,1200);})();
 </script>
 <script>
 // The box as a live preview inside the onboarding page (box.html?r=you&embed=1).
@@ -540,6 +549,28 @@ html.mob .ctl .cpi{width:62px;height:62px}html.mob .ctl .cpi svg{width:26px;heig
     var id=A.takePlace(q); A.forceUpdate();
     if(id){ A.open(true); A.setState({stage:'open'},function(){ A.openReader(id,A.RP.items[id]); }); }
   })();
+  if(+q.get('vh')&&parent!==window){ holdStill(); if(!q.get('embed')) oneScroll(); }
+  // Inside the portfolio on phones and tablets the page around the box gives it its full height, so only that page scrolls.
+  // It tells the box which part is on screen (frameView), and books and the reader open exactly there.
+  function touchy(){ return innerWidth<1100||matchMedia('(pointer:coarse)').matches }
+  // while a book is open on a touch screen, the page behind stays still
+  function holdStill(){
+    var modal=false, say=function(f){ parent.postMessage({frame:f},'*') };
+    new MutationObserver(function(){ var m=!!document.querySelector('.fx,.rd,.player'); if(m===modal||m&&!touchy()) return;
+      modal=m; if(m&&!document.documentElement.classList.contains('fr')) say({top:true}); say({modal:m}); }).observe(document.body,{childList:true,subtree:true});
+    document.addEventListener('touchmove',function(e){ if(!modal||e.touches.length>1) return;
+      for(var n=e.target;n&&n!==document.body;n=n.parentElement) if(n.scrollHeight>n.clientHeight+1&&/auto|scroll/.test(getComputedStyle(n).overflowY)) return;
+      if(e.cancelable&&!/^(INPUT|TEXTAREA)$/.test(e.target.tagName)) e.preventDefault(); },{passive:false});
+  }
+  function oneScroll(){
+    var R=document.documentElement, last=-1;
+    function on(){ return R.classList.contains('mob')&&innerWidth<1100 }
+    function say(f){ parent.postMessage({frame:f},'*') }
+    function tell(){ var one=on(); R.classList.toggle('fr',one); var h=one?Math.ceil(document.body.getBoundingClientRect().height):0; if(h!==last){ last=h; say({h:h}); } }
+    addEventListener('message',function(e){ var v=e.source===parent&&e.data&&e.data.frameView; if(!v) return; R.style.setProperty('--vt',v.top+'px'); R.style.setProperty('--vs',v.height+'px'); });
+    var go=window.scrollTo.bind(window); window.scrollTo=function(){ if(on()) say({top:true}); else go.apply(null,arguments); };
+    say({top:true,ask:true}); tell(); new ResizeObserver(tell).observe(document.body); addEventListener('resize',function(){ setTimeout(tell,0) });
+  }
   if(!q.get('embed')) return;
   document.documentElement.classList.add('bb-embed');
   var shown=0;
@@ -563,7 +594,7 @@ html.mob .ctl .cpi{width:62px;height:62px}html.mob .ctl .cpi svg{width:26px;heig
     A.forceUpdate(function(){setTimeout(function(){slots(d.bbAnswers.length)},30)});
   });
   function rect(){
-    if(document.documentElement.classList.contains('mob')) return;
+    var c=document.documentElement.classList; if(c.contains('mob')&&!c.contains('bb-embed')) return;
     var u=null; all('.box,.drawer').forEach(function(e){var r=e.getBoundingClientRect(); if(!r.width) return;
       u=u?{l:Math.min(u.l,r.left),t:Math.min(u.t,r.top),r:Math.max(u.r,r.right),b:Math.max(u.b,r.bottom)}:{l:r.left,t:r.top,r:r.right,b:r.bottom}});
     parent.postMessage({bb:'rect',r:[u.l,u.t,u.r-u.l,u.b-u.t]},'*');
